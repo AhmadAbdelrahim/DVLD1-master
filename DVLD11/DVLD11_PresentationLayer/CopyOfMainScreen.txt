@@ -1,0 +1,272 @@
+﻿using System;
+using System.Drawing;
+using System.Windows.Forms;
+using DVLD11_PresentationLayer.Appliction;
+using DVLD11_PresentationLayer.Appliction.International_License;
+using DVLD11_PresentationLayer.Appliction.Local_Driving_License;
+using DVLD11_PresentationLayer.Appliction.Renew_Local_License;
+using DVLD11_PresentationLayer.Appliction.ReplaceLostOrDamagedLicense;
+using DVLD11_PresentationLayer.Appliction.Rlease_Detained_License;
+using DVLD11_PresentationLayer.Licenses.Detain_License;
+using DVLD11_PresentationLayer.User;
+using DVLD11_PresentationLayer.Global_Classes;
+using DVLD11_PresentationLayer.People;
+
+namespace DVLD11_PresentationLayer
+{
+    public partial class frmMainScreen : Form
+    {
+        frmLoginScreen _frmLoginScreen;
+
+        private MaterialUltraMenuRenderer _renderer;
+
+        private bool _isLogout = false;
+
+        public frmMainScreen(frmLoginScreen frmLogin)
+        {
+            InitializeComponent();
+            _frmLoginScreen = frmLogin;
+
+            //menuStrip1.Renderer = new ModernGlassMenuStripRenderer();
+
+            //menuStrip1.Renderer = new MaterialMenuStripRenderer();
+
+            //menuStrip1.Renderer = new MaterialProMenuStripRenderer();
+
+            //menuStrip1.Renderer = new FluentMenuStripRenderer();
+
+            //menuStrip1.Renderer = new FluentAcrylicRenderer();
+
+            _renderer = new MaterialUltraMenuRenderer(menuStrip1);
+        }
+
+        private void frmMainScreen_Load(object sender, EventArgs e)
+        {
+            UpdateUserLabels();
+        }
+
+        #region Utility Methods
+        /// <summary>
+        /// Updates welcome and logged-in user labels
+        /// </summary>
+        private void UpdateUserLabels()
+        {
+            if (clsGlobal.CurrentUser == null)
+            {
+                MessageBox.Show("No user session found!", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                Application.Exit();
+                return;
+            }
+
+            lblWelcome.Text = $"Welcome: {clsGlobal.CurrentUser.PersonInfo.FullName}";
+            lblLoggedInUser.Text = $"Logged in as: {clsGlobal.CurrentUser.Username}";
+        }
+
+        /// <summary>
+        /// Helper to open a form as dialog
+        /// </summary>
+        private void OpenFormDialog(Form frm)
+        {
+            if (frm == null) return;
+            frm.ShowDialog();
+        }
+        #endregion
+
+
+        #region Menu Item Click Handlers
+
+        private void localLicenseToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            //frmAddUpdateLocalDrivingLicenseApplication frm1 = new frmAddUpdateLocalDrivingLicenseApplication();
+            //frm1.ShowDialog();
+
+            OpenFormDialog(new frmAddUpdateLocalDrivingLicenseApplication());
+        }
+
+        private void peopleToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            //frmManagePeople MP = new frmManagePeople();
+            //MP.ShowDialog();
+
+            OpenFormDialog(new frmManagePeople());
+        }      
+
+        private void internationalLicenseToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            //frmNewInternationalLicenseApplication frm2 = new frmNewInternationalLicenseApplication();
+            //frm2.ShowDialog();
+
+            OpenFormDialog(new frmNewInternationalLicenseApplication());
+        }
+
+        private void renewDrivingLicenseToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            //frmRenewLocalDrivingLicenseApplication frm3 = new frmRenewLocalDrivingLicenseApplication();
+            //frm3.ShowDialog();
+
+            OpenFormDialog(new frmRenewLocalDrivingLicenseApplication());
+        }
+
+        private void replacementForLostOrDamagedLicenseToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            //frmReplaceLostOrDamagedLicenseApplication frm4 = new frmReplaceLostOrDamagedLicenseApplication();
+            //frm4.ShowDialog();
+
+            OpenFormDialog(new frmReplaceLostOrDamagedLicenseApplication());
+        }
+
+        private void releaseDetainedDrivingLicenseToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            //frmReleaseDetainedLicenseApplication frm15 = new frmReleaseDetainedLicenseApplication();
+            //frm15.ShowDialog();
+
+            OpenFormDialog(new frmReleaseDetainedLicenseApplication());
+        }
+
+        private void retakeTestToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            frmListLocalDrivingLicenseApplication frm5 = new frmListLocalDrivingLicenseApplication();
+            frm5.ShowDialog();
+        }
+
+        private void localDrivingLicenseApplicationsToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            //frmListLocalDrivingLicenseApplication frm5 = new frmListLocalDrivingLicenseApplication();
+            //frm5.ShowDialog();
+
+            OpenFormDialog(new frmListLocalDrivingLicenseApplication());
+        }
+
+        private void internationalLicenseApplicationsToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            //frmListInternationalLicenseApplication frm6 = new frmListInternationalLicenseApplication();
+            //frm6.ShowDialog();
+
+            OpenFormDialog(new frmListInternationalLicenseApplication());
+        }
+
+        private void manageDetainedLicensesToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            //frmListDetainedLicenses frm7 = new frmListDetainedLicenses();
+            //frm7.ShowDialog();
+
+            OpenFormDialog(new frmListDetainedLicenses());
+        }
+
+        private void detainLicenseToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            //frmDetainLicenseApplication frm8 = new frmDetainLicenseApplication();
+            //frm8.ShowDialog();
+
+            OpenFormDialog(new frmDetainLicenseApplication());
+        }
+
+        private void releaseDetainedLicenseToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            //frmReleaseDetainedLicenseApplication frm16 = new frmReleaseDetainedLicenseApplication();
+            //frm16.ShowDialog();
+
+            OpenFormDialog(new frmReleaseDetainedLicenseApplication());
+        }
+
+        private void manageApplicationTypesToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            //frmManageApplictionTypes frm9 = new frmManageApplictionTypes();
+            //frm9.ShowDialog();
+
+            OpenFormDialog(new frmManageApplictionTypes());
+        }
+
+        private void manageTestTypesToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            //frmManageTestTypes frm10 = new frmManageTestTypes();
+            //frm10.ShowDialog();
+
+            OpenFormDialog(new frmManageTestTypes());
+        }
+
+        private void driversToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            //frmManageDrivers frm11 = new frmManageDrivers();
+            //frm11.ShowDialog();
+
+            OpenFormDialog(new frmManageDrivers());
+        }
+
+        private void usersToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            //frmManageUsers frm12 = new frmManageUsers();
+            //frm12.ShowDialog();
+
+            OpenFormDialog(new frmManageUsers());
+        }
+
+        private void currentUserInfoToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            //frmUserInfo frm13 = new frmUserInfo(clsGlobal.CurrentUser.UserID);
+            //frm13.ShowDialog();
+
+            OpenFormDialog(new frmUserInfo(clsGlobal.CurrentUser.UserID));
+        }
+
+        private void ChangePasswordToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            //frmChangePassword frm14 = new frmChangePassword(clsGlobal.CurrentUser.UserID);
+            //frm14.ShowDialog();
+
+            OpenFormDialog(new frmChangePassword(clsGlobal.CurrentUser.UserID));
+        }
+        #endregion
+
+        #region Logout / Exit
+        private void signOutToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            // Delete Session
+            AppSession.Logout();
+            _isLogout = true;
+            this.Close();   // Will return to login form
+        }
+
+        private void LogoutToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            _isLogout = false;
+            this.Close();   // Will exit application
+        }
+        #endregion
+
+
+        #region Form Closing Handling
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            // Protect against accidental close by user
+            if (e.CloseReason == CloseReason.UserClosing && !_isLogout)
+            {
+                DialogResult dr = MessageBox.Show(
+                    "Are you sure you want to exit?",
+                    "Exit",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question
+                );
+                if (dr == DialogResult.No)
+                {
+                    e.Cancel = true;
+                    return;
+                }
+            }
+
+            base.OnFormClosing(e);
+
+            if (_isLogout)
+            {
+                // Show original login form instead of creating new instance
+                _frmLoginScreen.Show();
+            }
+            else
+            {
+                // Exit application entirely
+                Application.Exit();
+            }           
+        }
+        #endregion
+    }
+}

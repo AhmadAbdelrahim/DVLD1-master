@@ -1,0 +1,326 @@
+﻿using System;
+using System.Windows.Forms;
+using DVLD11_PresentationLayer.Global_Classes;
+using DVLD11_BusinessLayer;
+
+namespace DVLD11_PresentationLayer
+{    
+    public partial class frmLoginScreen : Form
+    {
+        public frmLoginScreen()
+        {
+            InitializeComponent();
+
+            //SetPlaceholder();
+
+            //_encryption = new clsEncryptionDecryption();
+
+            //lblError.Text = " Please Enter Username and Password.";
+            //lblError.Visible = false; // إخفاء رسالة الخطأ في البداية
+        }
+
+        private void frmLoginScreen_Load(object sender, EventArgs e)
+        {
+            LoadStoredCredentials();
+        }
+
+        #region Utility Methods
+
+        /// <summary>
+        /// Load saved credentials if "Remember Me" was checked
+        /// </summary>
+        private void LoadStoredCredentials()
+        {
+            string username = "", password = "";
+
+            if (clsGlobal.GetStoredCredential(ref username, ref password))
+            {
+                txtbUsername.Text = username;
+                txtbPassword.Text = password;
+                ckbRememberMe.Checked = true;
+            }
+            else
+            {
+                ckbRememberMe.Checked = false;
+            }
+        }
+
+        /// <summary>
+        /// Attempt to login with provided credentials
+        /// </summary>
+        private void AttemptLogin()
+        {
+            string username = txtbUsername.Text.Trim();
+            string password = txtbPassword.Text.Trim();
+
+            if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password))
+            {
+                MessageBox.Show("Please enter both Username and Password.", "Login Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            clsUsersB user = clsUsersB.FindByUsernameAndPassword(username, password);
+
+            if (user == null)
+            {
+                MessageBox.Show("Invalid Username or Password.", "Login Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                txtbUsername.Focus();
+                txtbPassword.Clear();
+                return;
+            }
+
+            if (!user.IsActive)
+            {
+                MessageBox.Show("Your account is not active. Please contact the administrator.", "Inactive Account", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtbUsername.Focus();
+                return;
+            }
+
+            // Set session
+            clsGlobal.CurrentUser = user;
+
+            // Handle Remember Me
+            if (ckbRememberMe.Checked)
+                clsGlobal.RememberUsernameAndPassword(username, password);
+            else
+                clsGlobal.RememberUsernameAndPassword("", "");
+
+            OpenMainScreen();
+        }
+
+        /// <summary>
+        /// Opens MainScreen and hides Login
+        /// </summary>
+        private void OpenMainScreen()
+        {
+            frmMainScreen mainScreen = new frmMainScreen(this);
+            this.Hide(); // Important: hide login, do not close
+            mainScreen.Show();
+        }
+        #endregion
+
+
+        #region Event Handlers
+        private void btnLogin_Click(object sender, EventArgs e)
+        {
+            AttemptLogin();
+        }
+
+        private void btnClose_Click(object sender, EventArgs e)
+        {
+            this.Close();
+        }
+
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            // If user closes Login manually, exit application completely
+            if (e.CloseReason == CloseReason.UserClosing)
+            {
+                Application.Exit();
+            }
+
+            base.OnFormClosing(e);
+        }
+        #endregion
+
+   
+
+
+
+
+
+
+        /*
+        private Timer _lockoutTimer;
+
+        private int _remainingSeconds;
+
+        private bool _isPasswordVisible = false;
+
+        private int _loginAttempts = 0;
+
+        private DateTime _lockoutEndTime;
+
+        //clsEncryptionDecryption _encryption;
+
+        public string Username { get; private set; }
+        public string Password { get; private set; }
+
+       
+
+        private void SetPlaceholder()
+        {
+            txtbUsername.Text = "Enter Username...";
+            txtbUsername.ForeColor = Color.Gray;
+            txtbPassword.Text = "Enter Password...";
+            txtbPassword.ForeColor = Color.Gray;
+        }
+
+    
+
+        private void _LoadData()
+        {
+            try
+            {
+                // تغيير شكل المؤشر إلى "انتظار"
+                Cursor = Cursors.WaitCursor;
+
+                if (DateTime.Now < _lockoutEndTime)
+                {
+                    lblError.Text = $"Too many failed attempts. Try again after {_remainingSeconds} seconds.";
+                    lblError.Visible = true;
+                    return;
+                }
+
+                Username = txtbUsername.Text.Trim();
+                Password = txtbPassword.Text.Trim();
+
+                //Password = _encryption.EncryptText(txtbPassword.Text.Trim());
+
+                clsUsersBusiness _currentUser = clsUsersBusiness.Find(Username, Password);
+
+                if (_currentUser == null || _currentUser.IsEmpty())
+                {
+                    _loginAttempts++;
+
+                    if (_loginAttempts >= 3)
+                    {
+                        _lockoutEndTime = DateTime.Now.AddSeconds(15);
+                        _remainingSeconds = 15;
+
+                        // عرض العد التنازلي فورًا
+                        lblError.Text = $"Too many failed attempts. Try again after {_remainingSeconds} seconds.";
+                        lblError.Visible = true;
+
+                        // بدء المؤقت
+                        if (_lockoutTimer != null)
+                        {
+                            _lockoutTimer.Stop();
+                            _lockoutTimer.Dispose();
+                        }
+
+                        _lockoutTimer = new Timer();
+                        _lockoutTimer.Interval = 1000; // كل ثانية
+                        _lockoutTimer.Tick += LockoutTimer_Tick;
+                        _lockoutTimer.Start();
+                    }
+                    else
+                    {
+                        lblError.Text = $"Invalid Username or Password... Attempt {_loginAttempts} of 3.";
+                        lblError.Visible = true;
+                    }
+
+                    txtbPassword.Clear();
+                    txtbUsername.Focus();
+                    return;
+                }
+
+                // Reset attempts on successful login
+                _loginAttempts = 0;
+                lblError.Visible = false;
+
+                
+
+                Session.Username = _currentUser.Username;
+                frmMainScreen MainScreen = new frmMainScreen();
+
+                MainScreen.Show();
+                this.Hide();
+            }
+            finally
+            {
+                // إرجاع شكل المؤشر إلى الوضع الطبيعي
+                Cursor = Cursors.Default;
+            }
+        }
+
+        private void btnLogin_Click(object sender, EventArgs e)
+        {
+            _LoadData();
+        }
+
+        private void LockoutTimer_Tick(object sender, EventArgs e)
+        {
+            _remainingSeconds--;
+
+            if (_remainingSeconds <= 0)
+            {
+                _lockoutTimer.Stop();
+                _lockoutTimer.Dispose();
+                _lockoutTimer = null;
+
+                lblError.Text = "You can try logging in again.";
+            }
+            else
+            {
+                lblError.Text = $"Too many failed attempts. Try again after {_remainingSeconds} seconds.";
+            }
+        }
+
+     
+        private void txtbPassword_Enter(object sender, EventArgs e)
+        {
+            if (txtbPassword.Text != null)
+            {
+                txtbPassword.UseSystemPasswordChar = true; // إظهار النص كنجوم
+            }
+        }
+
+        /*
+        private void pbEye_Click(object sender, EventArgs e)
+        {
+            _isPasswordVisible = !_isPasswordVisible;
+
+            if (_isPasswordVisible)
+            {
+                pbEye.Image = Properties.Resources.view; // أيقونة مفتوحة
+                txtbPassword.UseSystemPasswordChar = false; // إظهار النص
+            }
+            else
+            {
+                pbEye.Image = Properties.Resources.hide; // أيقونة مغلقة
+                txtbPassword.UseSystemPasswordChar = true; // إخفاء النص
+            }
+        }
+        */
+
+        /*
+        private void frmLoginScreen_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Enter)
+                btnLogin.PerformClick();
+        }        
+      
+        private void txtbUsername_Validating(object sender, CancelEventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(txtbUsername.Text.Trim()))
+            {
+                e.Cancel = true; // منع الخروج من الحقل
+                txtbUsername.Focus();
+                errorProvider1.SetError(txtbUsername, "Required...");
+            }
+            else
+            {
+                e.Cancel = false; // السماح بالخروج من الحقل
+                errorProvider1.SetError(txtbUsername, ""); // إزالة رسالة الخطأ
+            }
+        }
+
+        private void txtbPassword_Validating(object sender, CancelEventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(txtbPassword.Text.Trim()))
+            {
+                e.Cancel = true;
+                txtbPassword.Focus();
+                errorProvider1.SetError(txtbPassword, "Required...");
+            }
+            else
+            {
+                e.Cancel = false;
+                errorProvider1.SetError(txtbPassword, "");
+            }
+        }
+        */
+
+    }
+}
