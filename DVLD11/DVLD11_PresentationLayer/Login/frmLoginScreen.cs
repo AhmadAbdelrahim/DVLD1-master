@@ -45,7 +45,6 @@ namespace DVLD11_PresentationLayer
         /// </summary>
         private void AttemptLogin()
         {
-
             string username = txtbUsername.Text.Trim();
             string password = txtbPassword.Text.Trim();
 
